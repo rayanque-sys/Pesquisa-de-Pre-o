@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#007bff">
+    <title>Preços Depósito</title>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Preços%20Depósito%22,%22short_name%22:%22Depósito%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#ffffff%22,%22theme_color%22:%22#007bff%22,%22icons%22:[{%22src%22:%22https://cdn-icons-png.flaticon.com/512/3127/3127450.png%22,%22sizes%22:%22512x512%22,%22type%22:%22image/png%22}]}">
+    
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; padding: 15px; margin: 0; }
+        .container { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn-group { display: flex; gap: 8px; margin-top: 10px; }
+        button { flex: 2; padding: 15px; background-color: #007bff; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-clear { flex: 1; background-color: #6c757d; }
+        .lista { margin-top: 20px; }
+        .card { background: #fff; border-left: 5px solid #007bff; padding: 12px; border-radius: 6px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card h4 { margin: 0; font-size: 16px; text-transform: uppercase; }
+        .preco-final { color: #28a745; font-size: 20px; font-weight: bold; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Preços Depósito 🍻</h2>
+    <div class="field"><label>Bebida:</label><input type="text" id="nome"></div>
+    <div class="field"><label>Fornecedor:</label><input type="text" id="local"></div>
+    <div class="field"><label>Preço (R$):</label><input type="number" id="preco" step="0.01"></div>
+    <div class="btn-group">
+        <button onclick="adicionar()">Salvar</button>
+        <button class="btn-clear" onclick="limpar()">Limpar</button>
+    </div>
+    <div class="lista" id="lista"></div>
+</div>
+
+<script>
+    // Carregar dados salvos ao abrir
+    window.onload = () => {
+        const salvos = JSON.parse(localStorage.getItem('preços') || "[]");
+        salvos.forEach(item => renderizarCard(item));
+    };
+
+    function adicionar() {
+        const item = {
+            id: Date.now(),
+            nome: document.getElementById('nome').value || "Bebida",
+            local: document.getElementById('local').value || "Geral",
+            preco: parseFloat(document.getElementById('preco').value)
+        };
+
+        if (!item.preco) return alert("Coloque o preço!");
+
+        const salvos = JSON.parse(localStorage.getItem('preços') || "[]");
+        salvos.unshift(item);
+        localStorage.setItem('preços', JSON.stringify(salvos));
+
+        renderizarCard(item, true);
+        document.getElementById('nome').value = "";
+        document.getElementById('preco').value = "";
+    }
+
+    function renderizarCard(item, noTopo = false) {
+        const lista = document.getElementById('lista');
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h4>${item.nome}</h4><p>📍 ${item.local}</p><span class="preco-final">R$ ${item.preco.toFixed(2)}</span>`;
+        if (noTopo) lista.insertBefore(card, lista.firstChild);
+        else lista.appendChild(card);
+    }
+
+    function limpar() {
+        if(confirm("Limpar tudo?")) {
+            localStorage.removeItem('preços');
+            document.getElementById('lista').innerHTML = "";
+        }
+    }
+
+    // Registrar Service Worker para offline
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('data:text/javascript,self.addEventListener("fetch", (e) => {});');
+    }
+</script>
+</body>
+</html>
